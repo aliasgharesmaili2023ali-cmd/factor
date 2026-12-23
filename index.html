@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاکتورساز حرفه‌ای آنلاین‌شاپ</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(135deg, #0b0b0c, #1a120b);
+      color: #f5f5f5;
+      min-height: 100vh;
+    }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ff7a00, #ffae42);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card {
+      background: #141416;
+      border: 1px solid #2a221c;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #0d0d0f;
+      color: #fff;
+      font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #ff7a00; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .item-row { display: grid; grid-template-columns: 2fr 0.8fr 1.3fr; gap: 6px; margin-top: 8px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-add { background: #26262a; color: #ffae42; border: 1px dashed #ff7a00; }
+    .btn-download {
+      background: linear-gradient(90deg, #ff6a00, #ff9900);
+      color: #000;
+      font-size: 15px;
+    }
+    .theme-btns { display: flex; gap: 8px; margin-top: 8px; }
+    .theme-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #0d0d0f;
+      color: #ddd;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .theme-btn.active { border-color: #ff7a00; color: #ffae42; font-weight: bold; }
+
+    /* Invoice Preview Themes */
+    #invoice {
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      transition: 0.2s;
+    }
+    .theme-orange {
+      background: linear-gradient(160deg, #121214 0%, #1c130a 100%);
+      border: 1px solid #ff7a0066;
+      color: #f5f5f5;
+      --accent: #ff9429;
+      --box-bg: #1d150e;
+      --border: #2e241b;
+      --muted: #a0a0a0;
+    }
+    .theme-green {
+      background: linear-gradient(160deg, #0c120e 0%, #0e1f15 100%);
+      border: 1px solid #22c55e66;
+      color: #f5f5f5;
+      --accent: #4ade80;
+      --box-bg: #102418;
+      --border: #1b3826;
+      --muted: #9ca3af;
+    }
+    .theme-light {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      --accent: #111827;
+      --box-bg: #f9fafb;
+      --border: #e5e7eb;
+      --muted: #6b7280;
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    #pLogo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .shop-name { font-size: 17px; font-weight: bold; color: var(--accent); }
+    .shop-id { font-size: 12px; color: var(--muted); direction: ltr; text-align: right; }
+    .inv-meta { font-size: 12.5px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
+    th { text-align: right; color: var(--accent); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .total-box {
+      background: var(--box-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .total-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .grand-total {
+      font-size: 15.5px;
+      font-weight: bold;
+      color: var(--accent);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--muted);
+    }
+    .payment-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .card-num { font-size: 13.5px; font-weight: bold; color: inherit; letter-spacing: 1px; direction: ltr; display: block; margin-top: 4px; }
+    .watermark {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 14px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ فاکتورساز فوری آنلاین‌شاپ</h1>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label>نام فروشگاه</label>
+          <input type="text" id="shopName" placeholder="مثلاً گالری آرورا" oninput="saveAndRender()">
+        </div>
+        <div>
+          <label>آیدی اینستاگرام</label>
+          <input type="text" id="shopId" placeholder="@aurora.shop" oninput="saveAndRender()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>نام مشتری</label>
+          <input type="text" id="customerName" value="سارا محمدی" oninput="updateInvoice()">
+        </div>
+        <div>
+          <label>وضعیت سفارش</label>
+          <select id="orderStatus" onchange="updateInvoice()">
+            <option value="تایید شده|#4ade80">تایید شده</option>
+            <option value="در انتظار پرداخت|#fbbf24">در انتظار پرداخت</option>
+            <option value="ارسال شده|#38bdf8">ارسال شده</option>
+          </select>
+        </div>
+      </div>
+
+      <label>لوگوی فروشگاه (اختیاری)</label>
+      <input type="file" id="logoInput" accept="image/*" onchange="loadLogo(event)">
+
+      <label>آیتم‌های سفارش (کالا | تعداد | قیمت واحد تومان)</label>
+      <div id="itemsContainer">
+        <div class="item-row">
+          <input type="text" class="item-name" value="هودی مشکی" oninput="updateInvoice()">
+          <input type="number" class="item-qty" value="1" min="1" oninput="updateInvoice()">
+          <input type="number" class="item-price" value="850000" step="1000" oninput="updateInvoice()">
+        </div>
+      </div>
+      <button class="btn btn-add" onclick="addItem()">+ افزودن کالای جدید</button>
+
+      <div class="grid-2">
+        <div>
+          <label>هزینه ارسال (تومان)</label>
+          <input type="number" id="shipping" value="65000" step="1000" oninput="updateInvoice()">
+        </div>
+        <div>
+          <label>تخفیف (تومان)</label>
+          <input type="number" id="discount" value="0" step="1000" oninput="updateInvoice()">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>شماره کارت (اختیاری)</label>
+          <input type="text" id="cardNumber" placeholder="6037-9975-..." oninput="saveAndRender()">
+        </div>
+        <div>
+          <label>به نام</label>
+          <input type="text" id="cardOwner" placeholder="نام صاحب حساب" oninput="saveAndRender()">
+        </div>
+      </div>
+
+      <label>قالب رنگی فاکتور</label>
+      <div class="theme-btns">
+        <button class="theme-btn active" onclick="setTheme('theme-orange', this)">مشکی-نارنجی</button>
+        <button class="theme-btn" onclick="setTheme('theme-green', this)">مشکی-سبز</button>
+        <button class="theme-btn" onclick="setTheme('theme-light', this)">سفید مینیمال</button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div id="invoice" class="theme-orange">
+      <div class="inv-header">
+        <div class="brand-wrap">
+          <img id="pLogo" alt="logo">
+          <div>
+            <div class="shop-name" id="pShopName">گالری آرورا</div>
+            <div class="shop-id" id="pShopId">@aurora.shop</div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--muted);" id="pDate"></div>
+      </div>
+
+      <div class="inv-meta">
+        <span>مشتری: <strong id="pCustomer">سارا محمدی</strong></span>
+        <span>وضعیت: <strong id="pStatus" style="color:#4ade80;">تایید شده</strong></span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>کالا</th>
+            <th style="text-align:center;">تعداد</th>
+            <th style="text-align:left;">مبلغ (تومان)</th>
+          </tr>
+        </thead>
+        <tbody id="pItems"></tbody>
+      </table>
+
+      <div class="total-box">
+        <div class="total-row">
+          <span>جمع کالاها:</span>
+          <span id="pSubtotal">0</span>
+        </div>
+        <div class="total-row" id="discountRow" style="display:none; color:#f87171;">
+          <span>تخفیف:</span>
+          <span id="pDiscount">0</span>
+        </div>
+        <div class="total-row">
+          <span>هزینه ارسال:</span>
+          <span id="pShipping">0</span>
+        </div>
+        <div class="total-row grand-total">
+          <span>مبلغ قابل پرداخت:</span>
+          <span id="pTotal">0</span>
+        </div>
+      </div>
+
+      <div class="payment-box" id="paymentBox" style="display:none;">
+        اطلاعات واریز: <span id="pCardOwner"></span>
+        <span class="card-num" id="pCardNum"></span>
+      </div>
+
+      <div class="watermark">ساخته شده با فاکتورساز فوری • نسخه رایگان</div>
+    </div>
+
+    <button class="btn btn-download" onclick="downloadInvoice()">📥 دانلود عکس فاکتور (PNG)</button>
+  </div>
+
+  <script>
+    const formatNum = (n) => Number(n || 0).toLocaleString('fa-IR');
+
+    function setTheme(themeClass, btn) {
+      document.getElementById('invoice').className = themeClass;
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function loadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('pLogo');
+        img.src = e.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addItem() {
+      const div = document.createElement('div');
+      div.className = 'item-row';
+      div.innerHTML = `
+        <input type="text" class="item-name" placeholder="نام کالا" oninput="updateInvoice()">
+        <input type="number" class="item-qty" value="1" min="1" oninput="updateInvoice()">
+        <input type="number" class="item-price" value="0" step="1000" oninput="updateInvoice()">
+      `;
+      document.getElementById('itemsContainer').appendChild(div);
+      updateInvoice();
+    }
+
+    function saveAndRender() {
+      const data = {
+        shopName: document.getElementById('shopName').value,
+        shopId: document.getElementById('shopId').value,
+        cardNumber: document.getElementById('cardNumber').value,
+        cardOwner: document.getElementById('cardOwner').value
+      };
+      localStorage.setItem('factor_shop_info', JSON.stringify(data));
+      updateInvoice();
+    }
+
+    function loadSaved() {
+      const saved = localStorage.getItem('factor_shop_info');
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById('shopName').value = data.shopName || 'گالری آرورا';
+        document.getElementById('shopId').value = data.shopId || '@aurora.shop';
+        document.getElementById('cardNumber').value = data.cardNumber || '';
+        document.getElementById('cardOwner').value = data.cardOwner || '';
+      } else {
+        document.getElementById('shopName').value = 'گالری آرورا';
+        document.getElementById('shopId').value = '@aurora.shop';
+      }
+    }
+
+    function updateInvoice() {
+      document.getElementById('pShopName').textContent = document.getElementById('shopName').value || 'فروشگاه شما';
+      document.getElementById('pShopId').textContent = document.getElementById('shopId').value || '';
+      document.getElementById('pCustomer').textContent = document.getElementById('customerName').value || '---';
+
+      const statusVal = document.getElementById('orderStatus').value.split('|');
+      const statusEl = document.getElementById('pStatus');
+      statusEl.textContent = statusVal[0];
+      statusEl.style.color = statusVal[1];
+
+      const now = new Date();
+      document.getElementById('pDate').textContent = now.toLocaleDateString('fa-IR');
+
+      const names = document.querySelectorAll('.item-name');
+      const qtys = document.querySelectorAll('.item-qty');
+      const prices = document.querySelectorAll('.item-price');
+
+      let tbody = '';
+      let subtotal = 0;
+
+      for (let i = 0; i < names.length; i++) {
+        const name = names[i].value || 'کالا';
+        const qty = Number(qtys[i].value) || 0;
+        const price = Number(prices[i].value) || 0;
+        const rowTotal = qty * price;
+        subtotal += rowTotal;
+
+        tbody += `
+          <tr>
+            <td>${name}</td>
+            <td style="text-align:center;">${formatNum(qty)}</td>
+            <td style="text-align:left;">${formatNum(rowTotal)}</td>
+          </tr>
+        `;
+      }
+
+      const shipping = Number(document.getElementById('shipping').value) || 0;
+      const discount = Number(document.getElementById('discount').value) || 0;
+      const total = Math.max(0, subtotal - discount + shipping);
+
+      document.getElementById('pItems').innerHTML = tbody;
+      document.getElementById('pSubtotal').textContent = formatNum(subtotal) + ' تومان';
+      document.getElementById('pShipping').textContent = formatNum(shipping) + ' تومان';
+
+      const discountRow = document.getElementById('discountRow');
+      if (discount > 0) {
+        discountRow.style.display = 'flex';
+        document.getElementById('pDiscount').textContent = formatNum(discount) + ' تومان -';
+      } else {
+        discountRow.style.display = 'none';
+      }
+
+      document.getElementById('pTotal').textContent = formatNum(total) + ' تومان';
+
+      const cardNum = document.getElementById('cardNumber').value.trim();
+      const cardOwner = document.getElementById('cardOwner').value.trim();
+      const paymentBox = document.getElementById('paymentBox');
+      if (cardNum || cardOwner) {
+        paymentBox.style.display = 'block';
+        document.getElementById('pCardNum').textContent = cardNum;
+        document.getElementById('pCardOwner').textContent = cardOwner;
+      } else {
+        paymentBox.style.display = 'none';
+      }
+    }
+
+    function downloadInvoice() {
+      const el = document.getElementById('invoice');
+      const isLight = el.classList.contains('theme-light');
+      html2canvas(el, { scale: 2, backgroundColor: isLight ? '#ffffff' : '#121214' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'factor.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    loadSaved();
+    updateInvoice();
+  </script>
+</body>
+</html>
